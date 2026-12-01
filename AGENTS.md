@@ -1,5 +1,10 @@
 # Agent instructions
 
+## Issue claims
+
+Before starting work on an issue, follow
+https://github.com/elviskahoro/oss-hq/blob/main/AGENT-LABELS.md
+
 ## Working issues and labels
 
 Follow these rules whenever you pick up, work, or release a GitHub issue in this repo.
