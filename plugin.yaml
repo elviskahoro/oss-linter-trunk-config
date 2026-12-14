@@ -10,6 +10,45 @@ runtimes:
     - ruby@3.1.4
 
 lint:
+  # Mojo support (opt-in: not in `enabled`; enable `mojo-format` /
+  # `mojo-boundaries` in the consuming repo's .trunk/trunk.yaml).
+  files:
+    - name: mojo
+      extensions: [mojo, 🔥]
+  definitions:
+    - name: mojo-format
+      files: [mojo]
+      description: Formats Mojo source with `mojo format`
+      tools: [mojo]
+      suggest_if: files_present
+      known_good_version: 1.3.0.dev2026120805
+      commands:
+        - name: format
+          output: rewrite
+          formatter: true
+          in_place: true
+          run: mojo format -l 88 ${target}
+          success_codes: [0]
+          batch: true
+          cache_results: true
+    - name: mojo-boundaries
+      files: [mojo]
+      description: Enforces module dependency boundaries between Mojo packages
+      # Runs the repo's own scripts/mojo_boundaries.py against its
+      # mojo-boundaries.toml; no tool install needed.
+      suggest_if: config_present
+      direct_configs: [mojo-boundaries.toml]
+      affects_cache:
+        - mojo-boundaries.toml
+      commands:
+        - name: lint
+          output: regex
+          run: python3 ${workspace}/scripts/mojo_boundaries.py check --config ${workspace}/mojo-boundaries.toml
+          success_codes: [0, 1]
+          parse_regex: "\\[FAIL\\] (?P<path>[^:]+):(?P<line>\\d+): (?P<message>.*)"
+          read_output_from: stderr
+          batch: true
+          cache_results: false
   # By sourcing this plugin, repos will enable these linters
   enabled:
     - actionlint@1.7.1
@@ -90,6 +129,13 @@ actions:
     - trunk-fmt-pre-commit
 
 tools:
+  definitions:
+    - name: mojo
+      # The `mojo` wheel on PyPI ships the compiler and `mojo format`.
+      runtime: python
+      package: mojo
+      shims: [mojo]
+      known_good_version: 1.3.0.dev2026120805
   enabled:
     - gh@2.55.0
     - gt@1.4.3
